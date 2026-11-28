@@ -23,6 +23,7 @@ import java.util.Map;
 /** Setup screen: the two link settings, plus a manual update check. */
 public class MainActivity extends Activity {
     private TextView status;
+    private TextView lastSwap;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +57,12 @@ public class MainActivity extends Activity {
         col.addView(status);
 
         col.addView(gap());
+        col.addView(heading("Last swap"));
+        lastSwap = text("", 14);
+        lastSwap.setTextIsSelectable(true);
+        col.addView(lastSwap);
+
+        col.addView(gap());
         col.addView(button("Check for app update", this::checkNow));
 
         ScrollView sv = new ScrollView(this);
@@ -67,6 +74,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateStatus();
+        lastSwap.setText(getSharedPreferences("mls", MODE_PRIVATE).getString("lastSwap", "Nothing yet"));
     }
 
     private void updateStatus() {

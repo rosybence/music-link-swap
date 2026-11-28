@@ -54,6 +54,7 @@ public class HandlerActivity extends Activity {
 
         final String source;
         final String text;
+        Toast.makeText(this, "Swapping…", Toast.LENGTH_SHORT).show();
         if (Intent.ACTION_VIEW.equals(in.getAction()) && in.getData() != null) {
             source = "view";
             text = in.getData().toString();
@@ -91,6 +92,8 @@ public class HandlerActivity extends Activity {
         String url = r.optString("url");
         String pkg = r.optString("pkg");
         String toast = r.optString("toast");
+        lastIn = original;
+        lastNote = action + (toast.isEmpty() ? "" : " | " + toast);
         if (!toast.isEmpty()) Toast.makeText(this, toast, Toast.LENGTH_LONG).show();
 
         if ("whatsapp".equals(action) && !url.isEmpty()) {
@@ -103,6 +106,16 @@ public class HandlerActivity extends Activity {
             // Never leave a tapped link dead: fall back to opening it in Spotify.
             open(original, SPOTIFY);
         }
+    }
+
+    private String lastIn = "";
+    private String lastNote = "";
+
+    /** Saves what came in and what went out, shown on the app's main screen. */
+    private void logSwap(String sent) {
+        String line = new java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.UK).format(new java.util.Date())
+                + "\nReceived: " + lastIn + "\nSent: " + sent + (lastNote.isEmpty() ? "" : "\nNote: " + lastNote);
+        prefs().edit().putString("lastSwap", line).apply();
     }
 
     static String videoId(String text) {
@@ -166,6 +179,13 @@ public class HandlerActivity extends Activity {
     }
 
     private void sendToWhatsApp(String text) {
+        // Never send a YT Music link: friends without YT Music can't open it.
+        String vidOut = videoId(text);
+        if (text != null && text.contains("music.youtube.com")) {
+            text = vidOut != null ? youtubeLink(vidOut) : text.replace("music.youtube.com", "www.youtube.com");
+        }
+        logSwap(text);
+
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, text)
