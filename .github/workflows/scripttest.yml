@@ -1,0 +1,36 @@
+name: Script test (diagnostic only)
+
+# Runs the matching script in the same engine as the app. Builds nothing, changes nothing.
+on:
+  push:
+    paths:
+      - 'tools/scripttest/**'
+      - '.github/workflows/scripttest.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run each script version on the Skudde link
+        run: |
+          cd tools/scripttest
+          curl -sSLo rhino.jar https://repo1.maven.org/maven2/org/mozilla/rhino/1.7.15/rhino-1.7.15.jar
+          curl -sSLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          javac -cp rhino.jar:json.jar Net.java Harness.java
+          LINK='https://music.youtube.com/watch?v=Cp7sG8PWxjo&si=84Lsz9wKCb6W8bDH&drli=1'
+          for c in $(git log --format=%h -- logic/convert.js); do
+            git show $c:logic/convert.js > s_$c.js
+            echo "=== script at $c: $(git log -1 --format='%ad %s' --date=short $c)" | tee -a ../../out.txt
+            java -cp rhino.jar:json.jar:. Harness s_$c.js "$LINK" share 2>&1 | tee -a ../../out.txt
+          done
+      - name: Summary
+        if: always()
+        run: { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
