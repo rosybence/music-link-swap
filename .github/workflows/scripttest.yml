@@ -26,7 +26,7 @@ jobs:
           curl -sSLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
           javac -cp rhino.jar:json.jar Net.java Harness.java
           LINK='https://music.youtube.com/watch?v=Cp7sG8PWxjo&si=84Lsz9wKCb6W8bDH&drli=1'
-          for c in $(git log --format=%h -- logic/convert.js); do
+          for c in $(git -C ../.. log --format=%h -- logic/convert.js); do
             git show $c:logic/convert.js > s_$c.js
             echo "=== script at $c: $(git log -1 --format='%ad %s' --date=short $c)" | tee -a ../../out.txt
             java -cp rhino.jar:json.jar:. Harness s_$c.js "$LINK" share 2>&1 | tee -a ../../out.txt
