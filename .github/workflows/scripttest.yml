@@ -33,4 +33,5 @@ jobs:
           done
       - name: Summary
         if: always()
-        run: { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
