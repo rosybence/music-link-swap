@@ -189,7 +189,9 @@ public class HandlerActivity extends Activity {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, text)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                // Start WhatsApp's share screen fresh. Without this, a share left open
+                // earlier gets brought back instead, with its old link.
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         if (installed(WHATSAPP)) send.setPackage(WHATSAPP);
         else if (installed(WHATSAPP_BIZ)) send.setPackage(WHATSAPP_BIZ);
         else send = Intent.createChooser(send, "Send link").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
